@@ -462,7 +462,6 @@ def _save_device_entry(uid_key, device_id, client_ip, dev_tuple=None):
             os.replace(tmp, DEVICES_FILE)
         except Exception: pass
 
-
 # ==================== SAVE LOGIC ====================
 def _region_file(base_dir, region, prefix="Accounts"):
     return os.path.join(base_dir, f"{prefix}-{str(region or 'BD').upper()}.json")
@@ -483,7 +482,8 @@ def save_account_split(data):
         "region": region,
         "created_at": data.get("created_at") or datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
     }
-    eqp_record = dict(data); eqp_record["region"] = region
+    eqp_record = dict(data)
+    eqp_record["region"] = region
 
     with _FILE_LOCK:
         for path, rec, key in ((acc_path, acc_record, "uid"), (eqp_path, eqp_record, "uid")):
@@ -492,27 +492,32 @@ def save_account_split(data):
                 try:
                     with open(path, "r", encoding="utf-8") as f:
                         c = json.load(f)
-                        if isinstance(c, list): existing = c
-                except Exception: existing = []
+                        if isinstance(c, list):
+                            existing = c
+                except Exception:
+                    existing = []
             replaced = False
             for i, e in enumerate(existing):
                 if str(e.get(key)) == str(rec.get(key)):
-                    existing[i] = rec; replaced = True; break
-            if not replaced: existing.append(rec)
+                    existing[i] = rec
+                    replaced = True
+                    break
+            if not replaced:
+                existing.append(rec)
             try:
                 tmp = path + ".tmp"
                 with open(tmp, "w", encoding="utf-8") as f:
                     json.dump(existing, f, indent=2, ensure_ascii=False)
                 os.replace(tmp, path)
-            except Exception: pass
+            except Exception:
+                pass
 
         try:
             with open(ACCOUNT_TXT_FILE, "a", encoding="utf-8") as f:
-                f.write(f"{uid}:{password}
-")
+                f.write(f"{uid}:{password}\n")
         except Exception:
             pass
-
+                    
 
 # ==================== OB56 MAJORLOGIN PROFILES ====================
 def _build_login_fields_for_profile(profile, open_id, auth_token, lang, region, client_ip, device_id, login_data=False):
